@@ -26,6 +26,10 @@ namespace Scopa {
         /// <summary>The main high-level map file import function. Use this to support mods. For editor-time import with asset handling, see ImportMapInEditor().</summary>
         public static GameObject ImportMap(string mapFilepath, ScopaMapConfig currentConfig, out List<IScopaMeshResult> meshList)
         {
+            // Validate the complete registry before creating any imported map objects.
+            if (currentConfig != null && currentConfig.fgdAsset != null)
+                currentConfig.fgdAsset.BuildEntityIndex();
+
             ScopaProjectSettings.Recache();
 
             var parseTimer = new Stopwatch();

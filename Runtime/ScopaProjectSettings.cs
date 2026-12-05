@@ -15,6 +15,10 @@ namespace Scopa {
         [HelpBox("Each .MAP can have its own config, but this gets hard to maintain with more maps. We strongly recommend making an external MAP config asset.", HelpBoxMessageType.Info)]
         public ScopaMapConfigAsset defaultMapImportConfig;
 
+        [Header("Meknasa Entity Registry")]
+        [Tooltip("Registry synchronized automatically from marked prefab assets. Leave empty to disable automatic synchronization.")]
+        public ScopaFgdConfigAsset automaticEntityRegistry;
+
         public enum TexelResolution {
             Full = 1,
             Half = 2,

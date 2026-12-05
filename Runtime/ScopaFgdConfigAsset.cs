@@ -21,29 +21,33 @@ namespace Scopa {
             }
         }
 
+        /// <summary>Validates this registry and its direct includes and returns their entity definitions.</summary>
         public Dictionary<string, IndexedEntity> BuildEntityIndex()
         {
             var index = new Dictionary<string, IndexedEntity>(System.StringComparer.OrdinalIgnoreCase);
-            if (config == null || config.entityTypes == null)
-                return index;
-
-            foreach (var definition in config.entityTypes)
+            var registries = new List<ScopaFgdConfigAsset> { this };
+            if (config != null && config.includeFgds != null)
+                foreach (var include in config.includeFgds)
+                    if (include != null) registries.Add(include);
+            foreach (var source in registries)
             {
-                if (definition == null || string.IsNullOrWhiteSpace(definition.className))
-                    throw new System.InvalidOperationException(
-                        $"Registry '{name}' contains an entity with no class name.");
-
-                string className = definition.className;
-                if (index.TryGetValue(className, out var existing))
-                    throw new System.InvalidOperationException(
-                        $"Duplicate entity class '{className}' in registry '{name}'. " +
-                        $"The first definition came from '{existing.Source.name}'.");
-
-                index.Add(className, new IndexedEntity(definition, this));
+                if (source.config == null || source.config.entityTypes == null) continue;
+                foreach (var definition in source.config.entityTypes)
+                {
+                    if (definition == null || string.IsNullOrWhiteSpace(definition.className) ||
+                        definition.className != definition.className.Trim())
+                        throw new System.InvalidOperationException(
+                            $"Registry '{source.name}' contains an invalid entity class name.");
+                    if (index.TryGetValue(definition.className, out var existing))
+                        throw new System.InvalidOperationException(
+                            $"Duplicate entity class '{definition.className}' in registries " +
+                            $"'{existing.Source.name}' and '{source.name}'.");
+                    index.Add(definition.className, new IndexedEntity(definition, source));
+                }
             }
-
             return index;
         }
+
     }
 
     [System.Serializable]
