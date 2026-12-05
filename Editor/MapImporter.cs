@@ -46,7 +46,23 @@ namespace Scopa.Editor {
 
             var filepath = Application.dataPath + ctx.assetPath.Substring("Assets".Length);
 
-            var gameObject = ScopaCore.ImportMap(filepath, currentConfig, out var meshList);
+            MeknasaMapIdentity identity = null;
+            byte[] mapHash = null;
+            GameObject gameObject;
+            System.Collections.Generic.List<IScopaMeshResult> meshList;
+            if (System.IO.Path.GetExtension(filepath).Equals(".map", System.StringComparison.OrdinalIgnoreCase)) {
+                if (currentConfig.fgdAsset != null) currentConfig.fgdAsset.BuildEntityIndex();
+                ScopaProjectSettings.Recache();
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    mapHash = sha.ComputeHash(System.IO.File.ReadAllBytes(filepath));
+                var map = ScopaCore.ParseMap(filepath, currentConfig);
+                string mapGuid = AssetDatabase.AssetPathToGUID(ctx.assetPath);
+                string projectDirectory = System.IO.Directory.GetParent(Application.dataPath).FullName;
+                identity = MeknasaMapIdentity.Prepare(map, mapGuid, projectDirectory);
+                gameObject = ScopaCore.BuildMapIntoGameObject(System.IO.Path.GetFileNameWithoutExtension(filepath), map, currentConfig, out meshList);
+            } else {
+                gameObject = ScopaCore.ImportMap(filepath, currentConfig, out meshList);
+            }
             ctx.AddObjectToAsset(gameObject.name, gameObject);
 
             // we have to serialize every mesh as a subasset, or else it won't get saved
@@ -64,6 +80,14 @@ namespace Scopa.Editor {
             ctx.SetMainObject(gameObject);
 
             EditorUtility.SetDirty(gameObject);
+            if (identity != null) {
+                byte[] latestHash;
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    latestHash = sha.ComputeHash(System.IO.File.ReadAllBytes(filepath));
+                if (!System.Linq.Enumerable.SequenceEqual(mapHash, latestHash))
+                    throw new System.InvalidOperationException("Map changed during import; identity data was not saved. Reimport the map.");
+                identity.Save();
+            }
         }
 
         private static void RegisterEntityDependencies(AssetImportContext ctx, ScopaFgdConfigAsset registry)
