@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Sledge.Formats.Map.Objects;
 using UnityEngine;
+using Path = System.IO.Path;
 
 namespace Scopa.Editor
 {
