@@ -30,7 +30,8 @@ namespace Scopa.Editor
 
         private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
-            if (ContainsPrefab(imported) || ContainsPrefab(deleted) || ContainsPrefab(moved) || ContainsPrefab(movedFrom))
+            if (ContainsPrefab(imported) || ContainsPrefab(deleted) || ContainsPrefab(moved) || ContainsPrefab(movedFrom) ||
+                MeknasaAutomaticFgd.ContainsRegistryChange(imported, deleted, moved, movedFrom))
                 Schedule();
         }
 
@@ -120,12 +121,17 @@ namespace Scopa.Editor
                 sources.Add(key, AssetDatabase.GetAssetPath(registry));
                 added++;
             }
-            if (added == 0) return;
+            if (added == 0)
+            {
+                MeknasaAutomaticFgd.Export(settings, registry);
+                return;
+            }
             Undo.RecordObject(registry, "Synchronize Meknasa Entity Registry");
             registry.config.entityTypes = definitions.ToArray();
             EditorUtility.SetDirty(registry);
             AssetDatabase.SaveAssetIfDirty(registry);
             Debug.Log($"[Meknasa] Automatically added {added} prefab entity definition(s) to '{AssetDatabase.GetAssetPath(registry)}'.", registry);
+            MeknasaAutomaticFgd.Export(settings, registry);
         }
 
         private static bool IndexRegistry(ScopaFgdConfigAsset registry,
