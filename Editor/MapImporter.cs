@@ -38,6 +38,12 @@ namespace Scopa.Editor {
                 currentConfig = new ScopaMapConfig();
             }
 
+            // Reimport maps when their shared configuration or registered entity prefabs change.
+            RegisterDependency(ctx, externalConfig);
+            RegisterEntityDependencies(ctx, currentConfig.fgdAsset);
+            RegisterDependency(ctx, currentConfig.entityPrefab);
+            RegisterDependency(ctx, currentConfig.meshPrefab);
+
             var filepath = Application.dataPath + ctx.assetPath.Substring("Assets".Length);
 
             var gameObject = ScopaCore.ImportMap(filepath, currentConfig, out var meshList);
@@ -58,6 +64,38 @@ namespace Scopa.Editor {
             ctx.SetMainObject(gameObject);
 
             EditorUtility.SetDirty(gameObject);
+        }
+
+        private static void RegisterEntityDependencies(AssetImportContext ctx, ScopaFgdConfigAsset registry)
+        {
+            if (registry == null || registry.config == null) return;
+            RegisterDependency(ctx, registry);
+            RegisterEntityPrefabs(ctx, registry.config.entityTypes);
+            if (registry.config.includeFgds == null) return;
+            foreach (var include in registry.config.includeFgds)
+            {
+                if (include == null || include.config == null) continue;
+                RegisterDependency(ctx, include);
+                RegisterEntityPrefabs(ctx, include.config.entityTypes);
+            }
+        }
+
+        private static void RegisterEntityPrefabs(AssetImportContext ctx, ScopaFgdConfig.FgdClass[] entities)
+        {
+            if (entities == null) return;
+            foreach (var entity in entities)
+            {
+                if (entity == null) continue;
+                RegisterDependency(ctx, entity.entityPrefab);
+                RegisterDependency(ctx, entity.meshPrefab);
+            }
+        }
+
+        private static void RegisterDependency(AssetImportContext ctx, Object asset)
+        {
+            if (asset == null) return;
+            string path = AssetDatabase.GetAssetPath(asset);
+            if (!string.IsNullOrEmpty(path)) ctx.DependsOnSourceAsset(path);
         }
     }
 
