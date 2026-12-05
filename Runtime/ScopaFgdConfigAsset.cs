@@ -9,6 +9,41 @@ namespace Scopa {
     [CreateAssetMenu(fileName = "New ScopaFgdConfig", menuName = "Scopa/FGD Config Asset", order = 1)]
     public class ScopaFgdConfigAsset : ScriptableObject {
         public ScopaFgdConfig config = new ScopaFgdConfig();
+
+        /// <summary>An entity definition paired with the asset that declares it.</summary>
+        public readonly struct IndexedEntity {
+            public ScopaFgdConfig.FgdClass Definition { get; }
+            public ScopaFgdConfigAsset Source { get; }
+
+            public IndexedEntity(ScopaFgdConfig.FgdClass definition, ScopaFgdConfigAsset source) {
+                Definition = definition;
+                Source = source;
+            }
+        }
+
+        public Dictionary<string, IndexedEntity> BuildEntityIndex()
+        {
+            var index = new Dictionary<string, IndexedEntity>(System.StringComparer.OrdinalIgnoreCase);
+            if (config == null || config.entityTypes == null)
+                return index;
+
+            foreach (var definition in config.entityTypes)
+            {
+                if (definition == null || string.IsNullOrWhiteSpace(definition.className))
+                    throw new System.InvalidOperationException(
+                        $"Registry '{name}' contains an entity with no class name.");
+
+                string className = definition.className;
+                if (index.TryGetValue(className, out var existing))
+                    throw new System.InvalidOperationException(
+                        $"Duplicate entity class '{className}' in registry '{name}'. " +
+                        $"The first definition came from '{existing.Source.name}'.");
+
+                index.Add(className, new IndexedEntity(definition, this));
+            }
+
+            return index;
+        }
     }
 
     [System.Serializable]
