@@ -11,6 +11,13 @@ namespace Scopa
         {
             public string fingerprint;
             public string id;
+            public string className;
+            public string shape;
+            public string label;
+            public bool hasPosition;
+            public float x;
+            public float y;
+            public float z;
         }
 
         /// <summary>

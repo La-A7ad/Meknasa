@@ -1,0 +1,7 @@
+{
+  "name": "Scopa.Identity.Tests",
+  "references": ["Scopa.Runtime"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}
