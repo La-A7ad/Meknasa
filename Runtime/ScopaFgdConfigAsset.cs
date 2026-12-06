@@ -359,8 +359,13 @@ namespace Scopa {
             [Tooltip("the 'nice name' displayed only in the level editor")]
             public string label = "New Choice";
 
-            [Tooltip("actual number index corresponding for each choice... e.g. 0, or 1, or 2, etc.")]
+            // Kept for serialization compatibility. Numbered choices have historically
+            // been exported by their position in the list, not this field.
+            [HideInInspector]
             public int value = 0;
+
+            [Tooltip("Optional map value, such as an enemy type. Leave empty to use the choice's position (0, 1, 2...).")]
+            public string mapValue;
 
             public FgdEnum( string label, int value ) {
                 this.label = label;
@@ -368,7 +373,10 @@ namespace Scopa {
             }
 
             public string ToString(int index) {
-                return $"{index} : \"{label}\"";
+                var exportedValue = string.IsNullOrEmpty(mapValue)
+                    ? index.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    : "\"" + mapValue.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+                return $"{exportedValue} : \"{label}\"";
             }
         }
 

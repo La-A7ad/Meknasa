@@ -125,12 +125,9 @@ namespace Scopa.Editor {
             var drawPos = new Rect(position);
             drawPos.width = drawPos.width / 2 - 8;
 
-            SerializedProperty prop = property.FindPropertyRelative("label");
-            do {
-                EditorGUI.PropertyField(drawPos, prop, true);
-                drawPos.x += drawPos.width + 8;
-            }
-            while (prop.NextVisible(false) && prop.type != "FgdFlag" && prop.type != "FgdEnum");
+            EditorGUI.PropertyField(drawPos, property.FindPropertyRelative("label"), true);
+            drawPos.x += drawPos.width + 8;
+            EditorGUI.PropertyField(drawPos, property.FindPropertyRelative("mapValue"), true);
   
             EditorGUI.EndProperty();
             // EditorUtility.SetDirty(property.serializedObject.targetObject);

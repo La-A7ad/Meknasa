@@ -50,6 +50,28 @@ namespace Scopa.Tests {
             StringAssert.Contains("invalid", Assert.Throws<InvalidOperationException>(() => Definition().ToString()).Message);
         }
 
+        [Test]
+        public void ChoiceValuesCanBeNamedWithoutChangingExistingNumberedChoices() {
+            var marker = prefab.AddComponent<MeknasaEntity>();
+            var enemyType = Property("enemy_type", ScopaFgdConfig.FgdPropertyType.Choices, "Enemy", "basic");
+            enemyType.choices = new[] {
+                new ScopaFgdConfig.FgdEnum("Basic", 0) { mapValue = "basic" },
+                new ScopaFgdConfig.FgdEnum("Rush walking", 1) { mapValue = "rush_walking" }
+            };
+            var singleUse = Property("single_use", ScopaFgdConfig.FgdPropertyType.Choices, "Single use", "0");
+            singleUse.choices = new[] {
+                new ScopaFgdConfig.FgdEnum("No", 42),
+                new ScopaFgdConfig.FgdEnum("Yes", 42)
+            };
+            marker.properties = new[] { enemyType, singleUse };
+
+            string exported = Definition().ToString();
+            StringAssert.Contains("\"basic\" : \"Basic\"", exported);
+            StringAssert.Contains("\"rush_walking\" : \"Rush walking\"", exported);
+            StringAssert.Contains("0 : \"No\"", exported);
+            StringAssert.Contains("1 : \"Yes\"", exported);
+        }
+
         private ScopaFgdConfig.FgdClass Definition() => new ScopaFgdConfig.FgdClass("oc_mover", ScopaFgdConfig.FgdClassType.SolidClass) {
             entityPrefab = prefab,
             baseIncludes = Array.Empty<string>(),
