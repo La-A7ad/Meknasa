@@ -1,7 +1,14 @@
 {
   "name": "Scopa.Identity.Tests",
-  "references": ["Scopa.Runtime"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "Scopa.Runtime",
+    "Sledge.Formats"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false
 }

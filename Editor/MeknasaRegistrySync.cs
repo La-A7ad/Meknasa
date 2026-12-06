@@ -77,7 +77,7 @@ namespace Scopa.Editor
             Undo.RecordObject(registry, "Add Meknasa Entity Prefabs");
             registry.config.entityTypes = definitions.ToArray();
             EditorUtility.SetDirty(registry);
-            AssetDatabase.SaveAssetIfDirty(registry);
+            MeknasaRegistryAssetSave.Save(registry);
             Debug.Log($"[Meknasa] Added {added} entity prefab(s) to '{AssetDatabase.GetAssetPath(registry)}'.", registry);
         }
 

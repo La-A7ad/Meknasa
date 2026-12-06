@@ -66,6 +66,9 @@ namespace Scopa {
 
         [Tooltip("(optional) Prefab template to use for the root of EVERY entity. Ignores the Layer setting above.")]
         public GameObject entityPrefab;
+
+        [Tooltip("Legacy preserves ScopaEntity behavior. Map Data imports a single read-only data component without Scopa's built-in targeting logic.")]
+        public EntityDataMode entityDataMode = EntityDataMode.Legacy;
         
         [Tooltip("(optional) Prefab template to use for each mesh + material in each entity. meshFilter.sharedMesh and meshRenderer.sharedMaterial will be overridden. Useful for setting layers, renderer settings, etc. Ignores the Layer and Cast Shadows settings above.")]
         public GameObject meshPrefab;
@@ -287,6 +290,11 @@ namespace Scopa {
                 else
                     return textureNameOverride.ToLowerInvariant();
             }
+        }
+
+        public enum EntityDataMode {
+            Legacy = 0,
+            MapData = 1
         }
 
         public enum ColliderImportMode {

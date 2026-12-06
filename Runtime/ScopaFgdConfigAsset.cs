@@ -206,6 +206,20 @@ namespace Scopa {
                 // gather additional properties with [BindFgd] attribute in the entityPrefab
                 var allProperties = properties.ToDictionary( p => p.key, p => p );
                 if ( entityPrefab != null) {
+                    // The prefab marker declares the map-facing schema without storing
+                    // per-instance map values in gameplay components.
+                    var marker = entityPrefab.GetComponent<MeknasaEntity>();
+                    if (marker != null && marker.properties != null) {
+                        var declaredKeys = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+                        foreach (var property in marker.properties) {
+                            if (property == null || string.IsNullOrWhiteSpace(property.key) || property.key != property.key.Trim())
+                                throw new System.InvalidOperationException($"Entity prefab '{entityPrefab.name}' has an invalid FGD property key.");
+                            if (!declaredKeys.Add(property.key))
+                                throw new System.InvalidOperationException($"Entity prefab '{entityPrefab.name}' declares FGD property '{property.key}' more than once.");
+                            if (!allProperties.ContainsKey(property.key))
+                                allProperties.Add(property.key, property);
+                        }
+                    }
                     var allEntityComponents = entityPrefab.GetComponents<IScopaEntityImport>();
                     foreach( var entComp in allEntityComponents ) {
                         if ( entComp.IsImportEnabled() == false)

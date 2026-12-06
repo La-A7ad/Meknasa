@@ -317,10 +317,23 @@ namespace Scopa {
         }
 
         static void UpdateEntityComponents(ScopaMapConfig config, ScopaEntityData entData, GameObject entityObject) {
-            var entityComponent = entityObject.GetComponent<IScopaEntityData>();
-
-            if ( ScopaProjectSettings.GetCached().addScopaEntityComponent && entityComponent == null)
-                entityComponent = entityObject.AddComponent<ScopaEntity>();
+            IScopaEntityData entityComponent;
+            if (config.entityDataMode == ScopaMapConfig.EntityDataMode.MapData) {
+                // A prefab with a legacy data component would otherwise leave two independently
+                // populated copies of map data. Make that migration error explicit.
+                var existingData = entityObject.GetComponents<IScopaEntityData>();
+                foreach (var existing in existingData) {
+                    if (!(existing is MeknasaMapEntity))
+                        throw new InvalidOperationException($"Entity '{entityObject.name}' uses Map Data mode, but its prefab contains incompatible data component '{existing.GetType().Name}'. Remove that component or use Legacy mode.");
+                }
+                entityComponent = entityObject.GetComponent<MeknasaMapEntity>();
+                if (entityComponent == null)
+                    entityComponent = entityObject.AddComponent<MeknasaMapEntity>();
+            } else {
+                entityComponent = entityObject.GetComponent<IScopaEntityData>();
+                if (ScopaProjectSettings.GetCached().addScopaEntityComponent && entityComponent == null)
+                    entityComponent = entityObject.AddComponent<ScopaEntity>();
+            }
 
             if ( entityComponent != null)
                 entityComponent.entityData = entData;

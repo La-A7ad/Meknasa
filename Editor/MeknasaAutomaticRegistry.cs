@@ -129,7 +129,7 @@ namespace Scopa.Editor
             Undo.RecordObject(registry, "Synchronize Meknasa Entity Registry");
             registry.config.entityTypes = definitions.ToArray();
             EditorUtility.SetDirty(registry);
-            AssetDatabase.SaveAssetIfDirty(registry);
+            MeknasaRegistryAssetSave.Save(registry);
             Debug.Log($"[Meknasa] Automatically added {added} prefab entity definition(s) to '{AssetDatabase.GetAssetPath(registry)}'.", registry);
             MeknasaAutomaticFgd.Export(settings, registry);
         }

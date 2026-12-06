@@ -11,5 +11,8 @@ namespace Scopa
 
         [Tooltip("Point entities place a prefab; solid entities use authored brush geometry.")]
         public ScopaFgdConfig.FgdClassType classType = ScopaFgdConfig.FgdClassType.PointClass;
+
+        [Tooltip("Map properties to expose for this entity class in the exported FGD. Instance values are authored in the map.")]
+        public ScopaFgdConfig.FgdProperty[] properties = System.Array.Empty<ScopaFgdConfig.FgdProperty>();
     }
 }
