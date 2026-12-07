@@ -75,9 +75,9 @@ namespace Scopa {
             var sb = new System.Text.StringBuilder();
 
             if ( includeHeaderAndWorldspawnAndIncludes ) {
-                sb.AppendLine("// ======================================================================");
-                sb.AppendLine("// FGD for " + Application.productName + " " + Application.version);
-                sb.AppendLine("// ======================================================================\n");
+                sb.Append("// ======================================================================\n");
+                sb.Append("// FGD for " + Application.productName + " " + Application.version + "\n");
+                sb.Append("// ======================================================================\n\n");
             }
 
             sb.Append(string.Join("\n\n", entityBases.Select( ent => ent.ToString() ) ) + "\n\n");

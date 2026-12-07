@@ -53,6 +53,7 @@ namespace Scopa.Tests
                 StringAssert.Contains("worldspawn", contents);
                 StringAssert.Contains("test_entity", contents);
                 StringAssert.DoesNotContain("// generated on", contents);
+                StringAssert.DoesNotContain("\r", contents);
 
                 File.SetLastWriteTimeUtc(output, new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc));
                 DateTime previousWrite = File.GetLastWriteTimeUtc(output);
