@@ -54,12 +54,17 @@ namespace Scopa.Editor
             try
             {
                 registry.BuildEntityIndex();
-                string path = Path.GetFullPath(settings.automaticFgdExportPath);
+                string path = settings.automaticFgdExportPath;
+                if (!Path.IsPathRooted(path))
+                    path = Path.Combine(Directory.GetParent(Application.dataPath).FullName, path);
+                path = Path.GetFullPath(path);
                 if (!string.Equals(Path.GetExtension(path), ".fgd", StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("The automatic export path must end in .fgd.");
                 string contents = registry.config.ToString();
                 string folder = Path.GetDirectoryName(path);
                 if (!Directory.Exists(folder)) throw new DirectoryNotFoundException(folder);
+                if (File.Exists(path) && string.Equals(File.ReadAllText(path), contents, StringComparison.Ordinal))
+                    return;
 
                 // Generate the complete file first. Replacing it only after successful generation
                 // keeps the last usable FGD when validation, generation, or writing fails.

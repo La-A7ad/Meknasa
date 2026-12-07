@@ -77,7 +77,6 @@ namespace Scopa {
             if ( includeHeaderAndWorldspawnAndIncludes ) {
                 sb.AppendLine("// ======================================================================");
                 sb.AppendLine("// FGD for " + Application.productName + " " + Application.version);
-                sb.AppendLine("// generated on " + System.DateTime.Now.ToString("f"));
                 sb.AppendLine("// ======================================================================\n");
             }
 

@@ -19,7 +19,7 @@ namespace Scopa {
         [Tooltip("Registry synchronized automatically from marked prefab assets. Leave empty to disable automatic synchronization.")]
         public ScopaFgdConfigAsset automaticEntityRegistry;
 
-        [Tooltip("FGD file updated after successful automatic entity synchronization. Set via the Meknasa export menu.")]
+        [Tooltip("FGD file updated after automatic entity synchronization. Relative paths start at the Unity project root.")]
         public string automaticFgdExportPath;
 
         public enum TexelResolution {
