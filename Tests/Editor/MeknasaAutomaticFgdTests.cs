@@ -54,6 +54,8 @@ namespace Scopa.Tests
                 StringAssert.Contains("test_entity", contents);
                 StringAssert.DoesNotContain("// generated on", contents);
                 StringAssert.DoesNotContain("\r", contents);
+                Assert.That(contents.EndsWith("\n\n", StringComparison.Ordinal), Is.False);
+                foreach (string line in contents.Split('\n')) Assert.That(line, Is.EqualTo(line.TrimEnd()));
 
                 File.SetLastWriteTimeUtc(output, new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc));
                 DateTime previousWrite = File.GetLastWriteTimeUtc(output);

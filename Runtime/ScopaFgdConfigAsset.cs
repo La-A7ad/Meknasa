@@ -90,7 +90,7 @@ namespace Scopa {
                 }
             }
 
-            sb.Append(string.Join("\n\n", entityTypes.Select( ent => ent.ToString() ) ) + "\n\n");
+            sb.Append(string.Join("\n\n", entityTypes.Select( ent => ent.ToString() ) ) + "\n");
 
             return sb.ToString();
         }
@@ -334,10 +334,10 @@ namespace Scopa {
                         text += $": \"{editorLabel}\" : \"{defaultValue}\" : \"{editorHelp}\"";
                         break;
                     case FgdPropertyType.Choices:
-                        text += $": \"{editorLabel}\" : \"{defaultValue}\" : \"{editorHelp}\" =\n    [\n        { string.Join("\n        ", choices.Select( (choice, index) => choice.ToString(index)) ) } \n    ]";
+                        text += $": \"{editorLabel}\" : \"{defaultValue}\" : \"{editorHelp}\" =\n    [\n        { string.Join("\n        ", choices.Select( (choice, index) => choice.ToString(index)) ) }\n    ]";
                         break;
                     case FgdPropertyType.Flags:
-                        text += $": \"{editorLabel}\" : \"{defaultValue}\" : \"{editorHelp}\" =\n    [\n        { string.Join("\n        ", flags.Select( (flag, index) => flag.ToString(index)) ) } \n    ]";
+                        text += $": \"{editorLabel}\" : \"{defaultValue}\" : \"{editorHelp}\" =\n    [\n        { string.Join("\n        ", flags.Select( (flag, index) => flag.ToString(index)) ) }\n    ]";
                         break;
                 }
 

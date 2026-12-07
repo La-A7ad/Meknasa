@@ -70,6 +70,7 @@ namespace Scopa.Tests {
             StringAssert.Contains("\"rush_walking\" : \"Rush walking\"", exported);
             StringAssert.Contains("0 : \"No\"", exported);
             StringAssert.Contains("1 : \"Yes\"", exported);
+            foreach (string line in exported.Split('\n')) Assert.That(line, Is.EqualTo(line.TrimEnd()));
         }
 
         private ScopaFgdConfig.FgdClass Definition() => new ScopaFgdConfig.FgdClass("oc_mover", ScopaFgdConfig.FgdClassType.SolidClass) {
